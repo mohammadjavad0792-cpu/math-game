@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماجراجویی کوچولوهای باهوش</title>
+<style>
+:root{color-scheme:light;--ink:#3b2a63;--card:#fff;--sky:#bfe9ff;--low:#fff3c4}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#fff;--card:#35295c;--sky:#1d2b55;--low:#3c2b55}}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,"Segoe UI",sans-serif}
+body{min-height:100vh;background:linear-gradient(var(--sky),var(--low)) fixed;color:var(--ink);text-align:center;padding:12px;line-height:1.8}
+main{max-width:520px;margin:auto}
+.card{background:var(--card);border-radius:28px;padding:18px 14px;border:5px solid #ffc93c;box-shadow:0 8px 0 #0002;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes hop{50%{transform:translateY(-9px)}}
+h1{font-size:1.55rem}
+h2{font-size:1.35rem;margin:14px 0}
+.friends{font-size:2.6rem}
+.friends span{display:inline-block;margin:0 5px;animation:hop 1.6s ease-in-out infinite}
+.friends span:nth-child(even){animation-delay:.8s}
+.rainbow{width:170px;display:block;margin:0 auto}
+input{width:100%;font-size:1.5rem;text-align:center;padding:12px;border-radius:20px;border:4px solid #3db8f5;margin:8px 0;background:#fff;color:#3b2a63}
+button{display:block;width:100%;min-height:58px;font-size:1.2rem;font-weight:bold;border:0;border-radius:22px;padding:10px;margin-top:11px;cursor:pointer;color:#2d1b55;background:#ffd23f;box-shadow:0 5px 0 #0003}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+button:disabled{opacity:.4}
+.o0{background:#ff9ccb}.o1{background:#8fd3ff}.o2{background:#ffb45e}.o3{background:#8ee28a}
+.opt{border:5px solid transparent;font-size:1.35rem}
+.opt.sel{border-color:#6b2fd6}
+.opt.sel::after{content:" ✔️"}
+.nav{display:flex;gap:10px}
+.nav button{background:#cdb4ff;font-size:1.05rem}
+.bar{display:flex;gap:4px;margin:6px 0 10px}
+.bar i{flex:1;height:14px;border-radius:9px;background:#fff9;border:2px solid #0001}
+#msg{min-height:2.4em;font-size:1.25rem;font-weight:bold;margin-top:10px}
+.modal{position:fixed;inset:0;background:#2008;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal .card{width:100%;max-width:420px;font-size:1.2rem;max-height:100%;overflow:auto}
+.fx{position:fixed;font-size:2rem;pointer-events:none;z-index:4;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translateY(-190px) rotate(40deg);opacity:0}}
+.report{background:#fff;color:#111;border-radius:12px;padding:16px;text-align:right;white-space:pre-wrap;font-size:1.05rem;line-height:2}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(function(){
+var Q=[
+["کدام یک از شکل های هندسی زیر گوشه ندارد؟",["مربع","دایره","مثلث","مستطیل"],1],
+["کدام یک از شکل های هندسی زیر سه گوشه دارد؟",["دایره","مثلث","مربع","مستطیل"],1],
+["شعر یگانه خدای مهربان برای کدام سوره است؟",["توحید","ناس","عصر"],0],
+["کدام کلمه صدای « آ » غیر از اول دارد؟",["بابا","آسمان","آبان","آذر"],0],
+["کدام کلمه صدای « اُ » اول می‌دهد؟",["اُردک","ابر","گوسفند","شتر"],0],
+["ترکیب چه رنگ هایی نارنجی می‌شود؟",["زرد و قرمز","آبی و قرمز","زرد و آبی","قرمز و سبز"],0],
+["فصل زیبای پاییز چند ماه دارد؟",["۱","۲","۳","۴"],2],
+["اسم ماه های فصل زیبای پاییز کدام است؟",["مهر ، آبان ، آذر","دی، بهمن ، اسفند","فروردین، اردیبهشت، خرداد","تیر ، مرداد، شهریور"],0]];
+var KEY="bazi_koodakan",app=document.getElementById("app");
+var S={name:"",a:[],i:0,done:false};
+
+function fa(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function $(id){return document.getElementById(id)}
+function on(id,f){$(id).onclick=f}
+function btn(id,text,cls){return '<button type="button" id="'+id+'" class="'+(cls||"")+'">'+text+'</button>'}
+function page(html){app.innerHTML=html;window.scrollTo(0,0)}
+function answered(i){return typeof S.a[i]==="number"}
+
+function modal(text,buttons){
+  var m=document.createElement("div");m.className="modal";
+  var c=document.createElement("div");c.className="card";
+  var p=document.createElement("p");p.textContent=text;c.appendChild(p);
+  buttons.forEach(function(b,k){
+    var e=document.createElement("button");e.type="button";e.textContent=b[0];e.className=k?"o1":"o3";
+    e.onclick=function(){m.remove();if(b[1])b[1]()};c.appendChild(e);
+  });
+  m.appendChild(c);document.body.appendChild(m);
+}
+
+function start(){
+  page('<div class="card">'+
+  '<svg class="rainbow" viewBox="0 0 200 100" fill="none" stroke-width="12" aria-hidden="true"><path stroke="#ff5d73" d="M8 100a92 92 0 01184 0"/><path stroke="#ffa53c" d="M20 100a80 80 0 01160 0"/><path stroke="#ffd93c" d="M32 100a68 68 0 01136 0"/><path stroke="#62d26f" d="M44 100a56 56 0 01112 0"/><path stroke="#3db8f5" d="M56 100a44 44 0 0188 0"/><path stroke="#a67cf5" d="M68 100a32 32 0 0164 0"/></svg>'+
+  '<h1>🌈 ماجراجویی کوچولوهای باهوش 🌈</h1><div class="friends"><span>🐻</span><span>🐰</span><span>🐥</span><span>🌟</span></div>'+
+  '<p>سلام قهرمان کوچولو! آماده‌ای به سؤال‌های بامزه جواب بدی؟</p>'+
+  '<h2><label for="nm">اسم قشنگت چیه؟</label></h2><input id="nm" maxlength="30" autocomplete="off">'+
+  btn("go","🚀 شروع بازی")+'<p id="msg" role="alert"></p></div>');
+  on("go",function(){
+    var n=$("nm").value.trim();
+    if(!n){$("msg").textContent="🌸 اول اسم قشنگت رو بنویس!";$("nm").focus();return}
+    var old=load();
+    if(old&&old.name===n&&!old.done&&Array.isArray(old.a))S=old;
+    else S={name:n,a:[],i:0,done:false};
+    save();question();
+  });
+}
+
+function question(){
+  var i=S.i,q=Q[i],colors=["#ff5d73","#ffa53c","#ffd93c","#62d26f","#3db8f5","#4f7df0","#a67cf5","#ff7ac0"];
+  var bar=Q.map(function(_,k){return '<i'+(k<=i?' style="background:'+colors[k]+'"':'')+'></i>'}).join("");
+  page('<p><b>سؤال '+fa(i+1)+' از '+fa(Q.length)+'</b></p><div class="bar">'+bar+'</div><div class="card"><h2>'+q[0]+'</h2>'+
+  q[1].map(function(o,k){return btn("o"+k,o,"opt o"+k+(S.a[i]===k?" sel":""))}).join("")+
+  '<div id="msg" aria-live="polite"></div></div><div class="nav">'+
+  btn("prev","⬅️ سؤال قبلی")+
+  btn("next",i===Q.length-1?"🏁 پایان بازی و مشاهده نتیجه":"سؤال بعدی ➡️")+'</div>');
+  q[1].forEach(function(_,k){on("o"+k,function(){
+    S.a[i]=k;save();
+    q[1].forEach(function(_,j){$("o"+j).classList.toggle("sel",j===k)});
+    var ok=k===q[2];
+    $("msg").textContent=ok?"آفرین قهرمان! ⭐":"اشکالی نداره کوچولوی باهوش! ❤️";
+    cheer(ok?"⭐":"❤️");
+  })});
+  $("prev").disabled=i===0;
+  on("prev",function(){S.i--;save();question()});
+  on("next",function(){
+    if(answered(i))return forward();
+    modal("🌸 عزیزم هنوز به این سؤال جواب ندادی! دوست داری ازش رد بشی؟",[["برگردم و جواب بدم"],["فعلاً رد می‌شم",forward]]);
+  });
+}
+
+function forward(){
+  if(S.i<Q.length-1){S.i++;save();question();return}
+  var empty=Q.map(function(_,k){return k}).filter(function(k){return !answered(k)});
+  if(!empty.length)return result();
+  modal("🌸 هنوز به سؤال‌های "+empty.map(function(k){return fa(k+1)}).join("، ")+" جواب ندادی.",[
+    ["برگردم و جواب بدم",function(){S.i=empty[0];save();question()}],
+    ["بازی رو تموم کن",result]]);
+}
+
+function cheer(icon){
+  for(var k=0;k<7;k++){
+    var s=document.createElement("span");s.className="fx";s.textContent=icon;
+    s.style.left=(8+Math.random()*80)+"%";s.style.top=(55+Math.random()*30)+"%";
+    document.body.appendChild(s);
+    setTimeout(function(e){e.remove()},1200,s);
+  }
+}
+
+function stats(){
+  var r=[[],[],[]];
+  Q.forEach(function(q,k){r[!answered(k)?2:S.a[k]===q[2]?0:1].push(k+1)});
+  return r;
+}
+function reportText(){
+  var r=stats(),t="نام کودک: "+S.name;
+  ["صحیح","غلط","بی‌پاسخ"].forEach(function(w,k){
+    var label=k<2?"پاسخ‌های "+w:"سؤالات "+w;
+    t+="\n\nتعداد "+label+": "+fa(r[k].length)+"\n\nشماره سؤالات "+w+": "+(r[k].length?r[k].map(fa).join("، "):"ندارد");
+  });
+  return t;
+}
+
+function result(){
+  S.done=true;save();
+  page('<div class="card"><h1>🏆 آفرین! بازی تموم شد قهرمان کوچولو 🏆</h1><div class="friends"><span>🎈</span><span>🐻</span><span>🐰</span><span>🎈</span></div>'+
+  '<h2 id="hero"></h2><div class="report" id="rp"></div>'+
+  btn("shot","📸 مشاهده گزارش برای عکس گرفتن","o1")+btn("copy","📋 کپی گزارش","o3")+'<p id="msg" aria-live="polite"></p>'+
+  btn("again","🔁 بازی دوباره")+'</div>');
+  $("hero").textContent="قهرمان ما: "+S.name;
+  $("rp").textContent=reportText();
+  cheer("🌟");
+  on("shot",photo);
+  on("copy",copy);
+  on("again",function(){modal("بازی از اول شروع بشه؟ اول از گزارش عکس بگیر.",[["نه، بمونم"],["بله",start]])});
+}
+
+function photo(){
+  page('<div class="report" id="rp"></div>'+btn("back","بازگشت"));
+  $("rp").textContent=reportText();
+  on("back",result);
+}
+
+function copy(){
+  var text=reportText();
+  function say(ok){if($("msg"))$("msg").textContent=ok?"✅ گزارش کپی شد":"کپی نشد؛ از گزارش عکس بگیرید 📸"}
+  function old(){
+    var t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");
+    t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+    t.select();t.setSelectionRange(0,text.length);
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    t.remove();say(ok);
+  }
+  try{navigator.clipboard.writeText(text).then(function(){say(true)},old)}catch(e){old()}
+}
+
+start();
+})();
+</script>
+</body>
+</html>
